@@ -41,7 +41,7 @@ export function createAdventureExplorer({color='#2465c9',outfit='Explorer',gende
   const brow=ball(head,[.088,.016,.014],hair,side*.18,.205,.365);brow.rotation.z=side*-.10;
   ball(head,[.055,.021,.009],'#df9687',side*.29,-.10,.306);
  }
- ball(head,[.041,.045,.045],skin,0,-.043,.395);
+ // Keep the guide's face texture clean and symmetrical; no center nose strip.
  // A curved smile, with a narrow tooth highlight, remains an animated rig mesh.
  const smile=new THREE.Shape();smile.moveTo(-.12,-.13);smile.quadraticCurveTo(0,-.19,.12,-.13);smile.quadraticCurveTo(.07,-.255,0,-.255);smile.quadraticCurveTo(-.08,-.25,-.12,-.13);
  const mouth=new THREE.Mesh(new THREE.ShapeGeometry(smile,16),material('#743e3b'));mouth.position.z=.366;head.add(mouth);

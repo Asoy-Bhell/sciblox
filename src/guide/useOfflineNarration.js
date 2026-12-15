@@ -9,7 +9,7 @@ const unavailable={en:'Offline voice is unavailable on this device. Follow Bhell
 // Shares the existing Android Narrator plugin, local recordings, and browser
 // localService voices. No network voice or external audio URL is accepted.
 export default function useOfflineNarration({sound=true,language='en',sceneKey,voiceName:chosenVoice}){
-  let savedVoice='';try{savedVoice=JSON.parse(localStorage.getItem('sciblox-v1'))?.settings?.voiceByLanguage?.[language]||''}catch{}
+  let savedVoice='';try{const voiceSettings=JSON.parse(localStorage.getItem('sciblox-v1'))?.settings?.voiceByLanguage||{};savedVoice=language==='tl'?(voiceSettings.en||voiceSettings.tl||''):(voiceSettings[language]||'')}catch{}
   const voiceName=chosenVoice??savedVoice;
   const [speaking,setSpeaking]=useState(false),[status,setStatus]=useState('');
   const request=useRef(0),audio=useRef(null),mounted=useRef(true),speech=useRef(null);
@@ -38,8 +38,10 @@ export default function useOfflineNarration({sound=true,language='en',sceneKey,v
     if(!sound)return;
     const id=request.current,valid=()=>mounted.current&&request.current===id;
     const fail=()=>{if(valid()){setSpeaking(false);setStatus(unavailable[language]||unavailable.en)}};
-    const recording=localMedia(BHELL_MEDIA.dialogue[text]);
-    const paths=recording?[recording]:!voiceName||voiceName==='bundled-tl'?bundledNarration(text,language):[];
+    // Tagalog captions use the same installed offline English voice so the
+    // guide remains a consistent female narrator in both language modes.
+    const recording=language==='tl'?null:localMedia(BHELL_MEDIA.dialogue[text]);
+    const paths=recording?[recording]:language==='tl'?[]:!voiceName||voiceName==='bundled-tl'?bundledNarration(text,language):[];
     if(paths.length){
       if(nativeMobile){try{const result=await Narrator.playLocal({paths});if(result.spoken){if(valid())setSpeaking(true);return}}catch{}}
       else{
@@ -48,12 +50,15 @@ export default function useOfflineNarration({sound=true,language='en',sceneKey,v
       }
     }
     if(nativeMobile){
-      try{const result=await Narrator.speak({text,language,voiceName});if(valid()){setSpeaking(!!result.spoken);if(!result.spoken)fail()}}
+      // Tagalog captions intentionally use the same installed female English
+      // narrator as English. Android's TTS engine still reads the Filipino
+      // text, but the voice selection stays consistent across both languages.
+      try{const result=await Narrator.speak({text,language:'en',voiceName});if(valid()){setSpeaking(!!result.spoken);if(!result.spoken)fail()}}
       catch{fail()}
       return;
     }
     const synth=window.speechSynthesis;
-    const voices=synth?.getVoices().filter(v=>v.localService&&(language==='tl'?/^(tl|fil)(-|$)/i.test(v.lang):/^en(-|$)/i.test(v.lang)))||[];
+    const voices=synth?.getVoices().filter(v=>v.localService&&/^en(-|$)/i.test(v.lang))||[];
     const voice=voices.find(v=>v.name===voiceName)||voices.sort((a,b)=>Number(/female|woman|zira|samantha|susan|hazel|jenny/i.test(b.name))-Number(/female|woman|zira|samantha|susan|hazel|jenny/i.test(a.name))||a.name.localeCompare(b.name))[0];
     if(!voice){fail();return}
     try{

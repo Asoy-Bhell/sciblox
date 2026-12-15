@@ -1,6 +1,6 @@
 {
   "name": "sciblox",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "description": "An offline educational heredity adventure for Android and iOS",
   "main": "index.js",
   "scripts": {

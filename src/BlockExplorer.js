@@ -18,7 +18,8 @@ export function createBlockExplorer({picture,gender='female',outfit='Explorer',c
  const head=joint(body,'head',0,2.30);box(head,[.78,.76,.70],look.skin);box(head,[.80,.17,.73],look.hair,0,.32,-.005);box(head,[.80,.58,.11],look.hair,0,.03,-.36);
  // Flat pixel features stay on the face, without protruding eyes or cheeks.
  for(const side of [-1,1]){box(head,[.13,.10,.014],white,side*.175,.045,.357);box(head,[.055,.085,.015],'#293440',side*.16,.041,.368);box(head,[.15,.025,.015],look.hair,side*.175,.155,.357);box(head,[.07,.13,.12],look.skin,side*.42,-.025,-.015)}
- box(head,[.08,.07,.045],look.skin,0,-.065,.37);
+ // Keep the face clean and flat; the tiny protruding nose could stretch into a
+ // vertical stripe in the scaled portrait and third-person render.
  const mouth=box(head,[.14,.025,.013],'#8e5147',0,-.205,.358);box(head,[.08,.018,.014],white,0,-.194,.367);
  box(head,[.31,.13,.09],look.hair,-.20,.225,.355);box(head,[.13,.08,.08],look.hair,-.29,.135,.35);
  const ponytail=joint(head,'ponytail',0,.05,-.43);ponytail.visible=false;
