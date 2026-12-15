@@ -38,10 +38,10 @@ export default function useOfflineNarration({sound=true,language='en',sceneKey,v
     if(!sound)return;
     const id=request.current,valid=()=>mounted.current&&request.current===id;
     const fail=()=>{if(valid()){setSpeaking(false);setStatus(unavailable[language]||unavailable.en)}};
-    // Tagalog captions use the same installed offline English voice so the
-    // guide remains a consistent female narrator in both language modes.
+    // Tagalog narration is bundled with the app. Never silently substitute an
+    // English voice: if a Filipino recording is unavailable, show the note.
     const recording=language==='tl'?null:localMedia(BHELL_MEDIA.dialogue[text]);
-    const paths=recording?[recording]:language==='tl'?[]:!voiceName||voiceName==='bundled-tl'?bundledNarration(text,language):[];
+    const paths=language==='tl'?bundledNarration(text,'tl'):recording?[recording]:!voiceName||voiceName==='bundled-tl'?bundledNarration(text,language):[];
     if(paths.length){
       if(nativeMobile){try{const result=await Narrator.playLocal({paths});if(result.spoken){if(valid())setSpeaking(true);return}}catch{}}
       else{
@@ -49,10 +49,8 @@ export default function useOfflineNarration({sound=true,language='en',sceneKey,v
        try{await play(0);return}catch{if(!valid())return}
       }
     }
+    if(language==='tl'){fail();return;}
     if(nativeMobile){
-      // Tagalog captions intentionally use the same installed female English
-      // narrator as English. Android's TTS engine still reads the Filipino
-      // text, but the voice selection stays consistent across both languages.
       try{const result=await Narrator.speak({text,language:'en',voiceName});if(valid()){setSpeaking(!!result.spoken);if(!result.spoken)fail()}}
       catch{fail()}
       return;

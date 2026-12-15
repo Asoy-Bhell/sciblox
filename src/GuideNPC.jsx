@@ -12,6 +12,7 @@ const COPY={en:{guide:'Bhell NPC guide',next:'Next',skip:'Skip',hear:'Hear Bhell
 // captions remain complete even with motion disabled or no voice installed.
 export default function GuideNPC({scenes=[],trigger='intro',language='en',motion=true,sound=true,variables={},onClose,onSoundChange,autoSpeak=true,voiceName,showAudioControl=true}){
   const [index,setIndex]=useState(0),[showHint,setShowHint]=useState(false);
+  const [videoFailed,setVideoFailed]=useState(false);
   const [localMuted,setLocalMuted]=useState(false),enabled=sound&&!localMuted;
   const setSound=value=>onSoundChange?onSoundChange(value):setLocalMuted(!value);
   const scene=scenes[index]||scenes[0],copy=COPY[language]||COPY.en,id=useId();
@@ -29,7 +30,7 @@ export default function GuideNPC({scenes=[],trigger='intro',language='en',motion
   const next=()=>{narration.stop();if(index+1<scenes.length){setIndex(index+1);setShowHint(false)}else close()};
   return <section className={'bhell-dialog guide-npc '+(motion?'guide-motion':'guide-still')} role="dialog" aria-modal="false" aria-label={copy.guide} aria-describedby={id} data-blocking={!['correct','idle'].includes(trigger)} data-expression={expression} data-trigger={trigger} data-motion={motion?'on':'off'} data-language={language}>
     <div className="guide-npc-body">
-      <img className="guide-npc-sprite" src={EXPRESSIONS[expression]} alt="Bhell" draggable="false"/>
+      {motion&&!videoFailed?<video className="guide-npc-sprite guide-npc-video" src="/assets/bhell/bhell-guide.mp4" autoPlay loop muted playsInline preload="metadata" aria-label="Bhell animated guide" onError={()=>setVideoFailed(true)}/>:<img className="guide-npc-sprite" src={EXPRESSIONS[expression]} alt="Bhell" draggable="false"/>}
       <div className="speech guide-npc-bubble">
         <span className="speaker-name">Bhell</span>
         <div className="guide-captions" id={id} aria-live="polite" aria-atomic="true"><p>{text}</p>{showHint&&hint&&<p className="guide-hint"><Lightbulb size={14} aria-hidden="true"/>{hint}</p>}</div>

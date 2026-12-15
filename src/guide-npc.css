@@ -2,6 +2,7 @@
 .guide-npc.bhell-dialog{width:min(450px,100%);max-height:100%;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:6px;color:#173f70}
 .guide-npc-body{display:flex;align-items:center;gap:9px;min-height:0}
 .guide-npc .guide-npc-sprite{width:92px;height:132px;flex:0 0 92px;object-fit:contain;align-self:center;filter:drop-shadow(0 3px 2px #245a8425)}
+.guide-npc .guide-npc-video{background:transparent;pointer-events:none;}
 .guide-npc .guide-npc-bubble{flex:1;min-width:0;padding:8px!important;border:1px solid #a9d8f1!important;border-radius:14px!important;background:#f9fdff!important}
 .guide-npc .guide-captions{max-height:140px;overflow:auto;overflow-wrap:anywhere}
 .guide-npc .guide-captions p{max-height:none!important;overflow:visible!important;min-height:0!important;margin:6px 0!important;font-size:13px!important;line-height:1.45!important}

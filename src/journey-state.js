@@ -8,9 +8,22 @@ export const newTests=()=>({pre:{answers:[],score:null},post:{answers:[],score:n
 export const preparationPlan=index=>(activityCatalog[index]||[]).map(a=>a.id);
 export const preparationComplete=run=>!!run&&(!run.activityPlan||run.activityPlan.every(id=>run.completedActivities?.includes(id)));
 export const EMPTY={schemaVersion:3,name:'Explorer',profileReady:false,profile:{avatar:'Human',gender:'unspecified',picture:'nova'},stationAssessments:{},points:0,xp:0,completed:[],stars:{},mistakes:{},run:null,eggs:[],pets:[],discovered:[],badges:[],assessment:{pre:null,post:null},intro:false,log:[],daily:{day:null,streak:0},settings:{language:'en',motion:true,sound:true,base:'Meadow',outfit:'Explorer'},purchases:[],mode:'solo',modeChosen:false,players:['Explorer','Partner'],turn:0};
+const arrayOrEmpty=value=>Array.isArray(value)?value:[];
+const objectOrEmpty=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+const finiteNonNegative=value=>Number.isFinite(Number(value))?Math.max(0,Math.floor(Number(value))):0;
+export const stationStars=wrong=>Math.max(0,Math.min(3,3-finiteNonNegative(wrong)));
+export const stationActivityCount=index=>(activityCatalog[index]||[]).length;
+export const stationIsComplete=(state,index)=>arrayOrEmpty(state?.completed).includes(index)&&!(state?.run?.index===index&&state.run.phase!=='complete');
 export function normalize(raw={}){
- if(raw.schemaVersion===2||raw.schemaVersion===3){const savedRun=raw.run?.chasing?{...raw.run,chasing:false,chaseActor:null}:raw.run;let run=savedRun&&!savedRun.activityPlan?{...savedRun,activityPlan:preparationPlan(savedRun.index),completedActivities:[],activeActivity:preparationPlan(savedRun.index)[0]||'finale'}:savedRun;if(run&&!run.tests)run={...run,tests:newTests()};const profile={...EMPTY.profile,...raw.profile};if(!AVATARS.includes(profile.avatar))profile.avatar='Human';profile.gender=profile.gender==='girl'?'female':profile.gender==='boy'?'male':profile.gender;if(!['male','female','unspecified'].includes(profile.gender))profile.gender='unspecified';if(!AVATAR_OPTIONS.some(option=>option.id===profile.picture))profile.picture='nova';profile.picture=avatarAppearance(profile.picture,profile.gender).id;return {...EMPTY,...raw,schemaVersion:3,run,profile,stationAssessments:raw.stationAssessments||{},assessment:{...EMPTY.assessment,...raw.assessment},settings:{...EMPTY.settings,...raw.settings},daily:{...EMPTY.daily,...raw.daily}};}
- return {...EMPTY,name:raw.name||'Explorer',points:raw.points||0,xp:raw.xp||0,settings:{...EMPTY.settings,motion:raw.motion!==false},legacy:raw.completed?.length?raw:undefined};
+ const source=raw&&typeof raw==='object'?raw:{};
+ if(source.schemaVersion===2||source.schemaVersion===3){const savedRun=source.run?.chasing?{...source.run,chasing:false,chaseActor:null}:source.run;let run=savedRun&&!savedRun.activityPlan?{...savedRun,activityPlan:preparationPlan(savedRun.index),completedActivities:[],activeActivity:preparationPlan(savedRun.index)[0]||'finale'}:savedRun;if(run&&!run.tests)run={...run,tests:newTests()};if(run){run={...run,completedActivities:arrayOrEmpty(run.completedActivities),collected:arrayOrEmpty(run.collected),activityPlan:arrayOrEmpty(run.activityPlan).length?run.activityPlan:preparationPlan(run.index),wrong:finiteNonNegative(run.wrong),reviewUses:finiteNonNegative(run.reviewUses),round:finiteNonNegative(run.round),tests:{...newTests(),...objectOrEmpty(run.tests),pre:{...newTests().pre,...objectOrEmpty(run.tests.pre),answers:arrayOrEmpty(run.tests.pre?.answers)},post:{...newTests().post,...objectOrEmpty(run.tests.post),answers:arrayOrEmpty(run.tests.post?.answers)}}};}
+  const profile={...EMPTY.profile,...objectOrEmpty(source.profile)};if(!AVATARS.includes(profile.avatar))profile.avatar='Human';profile.gender=profile.gender==='girl'?'female':profile.gender==='boy'?'male':profile.gender;if(!['male','female','unspecified'].includes(profile.gender))profile.gender='unspecified';if(!AVATAR_OPTIONS.some(option=>option.id===profile.picture))profile.picture='nova';profile.picture=avatarAppearance(profile.picture,profile.gender).id;
+  const settings={...EMPTY.settings,...objectOrEmpty(source.settings)};if(!['en','tl'].includes(settings.language))settings.language='en';if(!['Meadow','Sunset','Night'].includes(settings.base))settings.base='Meadow';
+  const savedName=typeof source.name==='string'?source.name.trim().slice(0,24):'';
+  const stars=Object.fromEntries(Object.entries(objectOrEmpty(source.stars)).filter(([key])=>/^\d+$/.test(key)).map(([key,value])=>[key,Math.max(0,Math.min(3,finiteNonNegative(value)))]));
+  return {...EMPTY,...source,schemaVersion:3,name:savedName&&!/^(hello|player|test|undefined|null)$/i.test(savedName)?savedName:'Explorer',run,profile,completed:arrayOrEmpty(source.completed).filter(value=>Number.isInteger(value)&&value>=0&&value<8),stars,stationAssessments:objectOrEmpty(source.stationAssessments),pets:arrayOrEmpty(source.pets),eggs:arrayOrEmpty(source.eggs),discovered:arrayOrEmpty(source.discovered),badges:arrayOrEmpty(source.badges),purchases:arrayOrEmpty(source.purchases),log:arrayOrEmpty(source.log),settings,assessment:{...EMPTY.assessment,...objectOrEmpty(source.assessment)},daily:{...EMPTY.daily,...objectOrEmpty(source.daily)}};}
+ const legacyName=typeof source.name==='string'?source.name.trim().slice(0,24):'';
+ return {...EMPTY,name:legacyName&&!/^(hello|player|test|undefined|null)$/i.test(legacyName)?legacyName:'Explorer',points:finiteNonNegative(source.points),xp:finiteNonNegative(source.xp),settings:{...EMPTY.settings,motion:source.motion!==false},legacy:Array.isArray(source.completed)&&source.completed.length?source:undefined};
 }
 export const canEnter=(s,index)=>index>=0&&index<8&&(index===0||s.completed.includes(index-1));
 export function availablePairs(s){return s.pets.flatMap((p,i)=>s.pets.slice(i+1).filter(q=>p.species===q.species&&p.level===q.level).map(q=>[p,q]))}
@@ -21,11 +34,11 @@ function finish(s,a){
  const index=r.index;if(index<4&&r.collected.length!==3)return s;
  if(index>=4&&index<7&&r.round<3)return s;
  if(index===7&&!a.fused)return s;
- return {...s,run:{...r,phase:'posttest',tests:r.tests||newTests(),stars:Math.max(1,3-r.wrong)},log:log(s,'station-activities-finished',a)};
+ return {...s,run:{...r,phase:'posttest',tests:r.tests||newTests(),stars:stationStars(r.wrong)},log:log(s,'station-activities-finished',a)};
 }
 function awardCompletion(s,a){
  const r=s.run,index=r.index;
- const stars=Math.max(1,3-r.wrong);
+ const stars=stationStars(r.wrong);
  const best=Math.max(s.stars[index]||0,stars);
  return {...s,points:s.points+(index<4?50:60),xp:s.xp+(index<4?20:80),completed:[...new Set([...s.completed,index])],stars:{...s.stars,[index]:best},badges:best===3?[...new Set([...s.badges,'Mastery: '+STATIONS[index].name])]:s.badges,run:{...r,phase:'complete',stars},log:log(s,'station-complete',{...a,detail:{stars,mistakes:r.wrong}}),turn:s.mode==='local'?(s.turn+1)%2:s.turn};
 }
