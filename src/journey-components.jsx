@@ -11,7 +11,7 @@ import PetBase3D from './PetBase3D';
 import {Egg3D} from './Character3D';
 import {AnimatedCharacter,StoryDialog,HatchReveal,ReactivePet} from './AnimatedCharacter';
 
-export function Review({run,send,sound,motion=true,voiceEnabled=true}){
+export function Review({run,send,sound,motion=true,voiceEnabled=true,onBack=()=>{}}){
  const [answer,setAnswer]=useState(null),[message,setMessage]=useState('');
  const [speaker,text,icon]=REVIEWS[run.index][run.scene];
  const question=EGG_QUESTIONS[run.index]?.[0]||ASSESSMENT[run.index];

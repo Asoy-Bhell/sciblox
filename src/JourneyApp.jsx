@@ -30,10 +30,10 @@ import {BHELL_MEDIA,localMedia} from './scene-media';
 const GameScreen=registerPlugin('GameScreen');
 
 function useSound(enabled){const context=useRef(null);return(correct=true)=>{if(!enabled)return;try{const Audio=window.AudioContext||window.webkitAudioContext;context.current??=new Audio();const ctx=context.current;ctx.resume();const oscillator=ctx.createOscillator(),gain=ctx.createGain();oscillator.connect(gain);gain.connect(ctx.destination);oscillator.frequency.setValueAtTime(correct?660:220,ctx.currentTime);gain.gain.setValueAtTime(.04,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.18);oscillator.start();oscillator.stop(ctx.currentTime+.2)}catch{}}}
-function StationWelcome({run,state,send,sound}){
+function StationWelcome({run,state,send,sound,onBack=()=>window.history.back()}){
  const [videoDone,setVideoDone]=useState(false),[failed,setFailed]=useState(false),video=localMedia(BHELL_MEDIA.introductions[run.index]);
  if(video&&!videoDone)return <section className="station-cutscene"><h2>{t("Welcome to Station ")}{t(run.index+1)}</h2>{t(!failed&&<video src={video} controls autoPlay playsInline muted={!state.settings.sound} onEnded={()=>setVideoDone(true)} onError={()=>setFailed(true)}/>)}<p>{t(failed?'The video is unavailable. Bhell’s animated introduction and captions are ready.':'Bhell welcomes you to '+STATIONS[run.index].name+'.')}</p><button className="primary" onClick={()=>setVideoDone(true)}>{t(failed?'Continue with captions':'Skip introduction video')}</button></section>;
- return <Review run={run} send={send} sound={sound} motion={state.settings.motion} voiceEnabled={state.settings.sound}/>;
+ return <div className="review-shell"><div className="review-toolbar"><button className="secondary review-back" onClick={onBack}>{t("Back")}</button><div className="review-progress" aria-label={t(`Review scene ${run.scene+1} of 3`)}><span style={{width:`${((run.scene+1)/3)*100}%`}}/></div></div><Review run={run} send={send} sound={sound} motion={state.settings.motion} voiceEnabled={state.settings.sound}/> </div>;
 }
 
 export default function JourneyApp({initialProgress}){
