@@ -118,11 +118,11 @@ test('portrait review speaks automatically and its small mute button persists',a
  await page.screenshot({path:'artifacts/previews/bhell-guide/portrait-auto-audio.png'});
 });
 
-test('included Tagalog audio plays offline without a device voice and stops when muted',async({page})=>{
+test('Tagalog keeps captions and does not play a non-female voice',async({page})=>{
  const external=[],audioRequests=[];await page.route('**/*',route=>{const u=new URL(route.request().url());if(!['127.0.0.1','localhost'].includes(u.hostname)){external.push(u.href);return route.abort()}if(u.pathname.endsWith('.mp3'))audioRequests.push(u.pathname);return route.continue()});
  await page.addInitScript(()=>{window.__clips=[];const NativeAudio=window.Audio;window.Audio=class extends NativeAudio{constructor(src){super(src);window.__clips.push(this)}};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[],cancel:()=>{}}})});
  await page.setViewportSize({width:844,height:390});await seed(page,{language:'tl',sound:true,motion:false});
- await expect.poll(()=>page.evaluate(()=>window.__clips.some(a=>a.currentTime>.05&&!a.paused)),{timeout:15000}).toBeTruthy();
- expect(audioRequests.length).toBeGreaterThan(0);expect(external).toEqual([]);await expect(page.locator('.guide-npc .voice-status')).toHaveCount(0);
- await page.locator('header .bhell-audio-toggle').click();await expect.poll(()=>page.evaluate(()=>window.__clips.every(a=>a.paused))).toBeTruthy();
+ await expect(page.locator('.guide-npc .guide-captions')).not.toBeEmpty();
+ expect(await page.evaluate(()=>window.__clips.length)).toBe(0);expect(audioRequests.length).toBe(0);expect(external).toEqual([]);
+ await expect(page.locator('.guide-npc .voice-status')).toContainText('Walang offline na boses');
 });

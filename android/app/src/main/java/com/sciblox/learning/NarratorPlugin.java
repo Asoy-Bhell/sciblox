@@ -44,15 +44,33 @@ public class NarratorPlugin extends Plugin {
         if(text.isEmpty()){call.resolve(new JSObject().put("spoken",false));return;}
         boolean tagalog="tl".equals(call.getString("language","en"));
         Set<Voice> voices=engine.getVoices();Voice selected=null;
-        String requested=call.getString("voiceName","");
-        if(voices!=null)for(Voice voice:voices){if(matches(voice,tagalog)&&(selected==null||voice.getName().equals(requested)||!selected.getName().equals(requested)&&(femaleScore(voice)>femaleScore(selected)||femaleScore(voice)==femaleScore(selected)&&voice.getName().compareTo(selected.getName())<0)))selected=voice;}
+        String requested=call.getString("voiceName","");Voice requestedVoice=null;
+        if(voices!=null)for(Voice voice:voices){
+            if(!matches(voice,tagalog))continue;
+            if(voice.getName().equals(requested))requestedVoice=voice;
+            if(selected==null||femaleScore(voice)>femaleScore(selected)||femaleScore(voice)==femaleScore(selected)&&voice.getName().compareTo(selected.getName())<0)selected=voice;
+        }
+        // A stale saved preference must not bring a known male voice back
+        // when a better female voice is installed. Keep an explicit choice
+        // only when it is also scored as female.
+        if(requestedVoice!=null&&femaleScore(requestedVoice)>0)selected=requestedVoice;
         if(selected==null){call.resolve(new JSObject().put("spoken",false));return;}
         engine.setVoice(selected);engine.setSpeechRate(1.05f);engine.setPitch(1f);
         int status=engine.speak(text,TextToSpeech.QUEUE_FLUSH,new Bundle(),UUID.randomUUID().toString());
         call.resolve(new JSObject().put("spoken",status==TextToSpeech.SUCCESS).put("voiceName",selected.getName()).put("recordedVoice",false));
         });
     }
-    private int femaleScore(Voice voice){String name=voice.getName().toLowerCase(Locale.ROOT);return name.matches(".*(female|woman|zira|samantha|susan|hazel|jenny).*")?1:0;}
+    private int femaleScore(Voice voice){
+        String name=voice.getName().toLowerCase(Locale.ROOT);
+        int score=0;
+        // Android does not expose a portable Voice.gender field. Prefer the
+        // common female voice identifiers used by Android/Samsung/Google
+        // engines, and avoid names that explicitly identify a male voice.
+        if(name.matches(".*(female|fem|woman|zira|samantha|susan|hazel|jenny|aria|ava|emma|sara|sarah|karen|linda|siri|google_us_female|x-tpf|x-sfg|x-tpc|[-_]f([-_]|$)).*"))score+=3;
+        if(name.matches(".*(male|man|david|mark|george|daniel|james|alex|guy).*"))score-=2;
+        if(name.contains("local"))score+=1;
+        return score;
+    }
     private boolean matches(Voice voice,boolean tagalog){String lang=voice.getLocale().getLanguage();return !voice.isNetworkConnectionRequired()&&(voice.getFeatures()==null||!voice.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED))&&(tagalog?lang.equals("tl")||lang.equals("fil"):lang.equals("en"));}
     @PluginMethod public void voices(PluginCall call){
         JSArray result=new JSArray();boolean tagalog="tl".equals(call.getString("language","en"));

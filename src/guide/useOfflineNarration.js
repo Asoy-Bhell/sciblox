@@ -36,12 +36,15 @@ export default function useOfflineNarration({sound=true,language='en',sceneKey,v
   const speak=useCallback(async text=>{
     stop();setStatus('');
     if(!sound)return;
+    // The bundled Tagalog clips are not guaranteed to use Bhell's female
+    // voice. Keep Tagalog captions fully available, but stay silent until a
+    // verified female Filipino recording is supplied. This also prevents a
+    // device TTS voice from being substituted unexpectedly.
+    if(language==='tl'){setStatus(unavailable.tl);return;}
     const id=request.current,valid=()=>mounted.current&&request.current===id;
     const fail=()=>{if(valid()){setSpeaking(false);setStatus(unavailable[language]||unavailable.en)}};
-    // Tagalog narration is bundled with the app. Never silently substitute an
-    // English voice: if a Filipino recording is unavailable, show the note.
-    const recording=language==='tl'?null:localMedia(BHELL_MEDIA.dialogue[text]);
-    const paths=language==='tl'?bundledNarration(text,'tl'):recording?[recording]:!voiceName||voiceName==='bundled-tl'?bundledNarration(text,language):[];
+    const recording=localMedia(BHELL_MEDIA.dialogue[text]);
+    const paths=recording?[recording]:!voiceName||voiceName==='bundled-tl'?bundledNarration(text,language):[];
     if(paths.length){
       if(nativeMobile){try{const result=await Narrator.playLocal({paths});if(result.spoken){if(valid())setSpeaking(true);return}}catch{}}
       else{
@@ -49,7 +52,6 @@ export default function useOfflineNarration({sound=true,language='en',sceneKey,v
        try{await play(0);return}catch{if(!valid())return}
       }
     }
-    if(language==='tl'){fail();return;}
     if(nativeMobile){
       try{const result=await Narrator.speak({text,language:'en',voiceName});if(valid()){setSpeaking(!!result.spoken);if(!result.spoken)fail()}}
       catch{fail()}
@@ -57,7 +59,17 @@ export default function useOfflineNarration({sound=true,language='en',sceneKey,v
     }
     const synth=window.speechSynthesis;
     const voices=synth?.getVoices().filter(v=>v.localService&&/^en(-|$)/i.test(v.lang))||[];
-    const voice=voices.find(v=>v.name===voiceName)||voices.sort((a,b)=>Number(/female|woman|zira|samantha|susan|hazel|jenny/i.test(b.name))-Number(/female|woman|zira|samantha|susan|hazel|jenny/i.test(a.name))||a.name.localeCompare(b.name))[0];
+    const score=v=>{
+      const name=v.name||'';
+      let value=0;
+      if(/female|fem|woman|zira|samantha|susan|hazel|jenny|aria|ava|emma|sara|sarah|karen|linda|google.*female|[-_]f(?:[-_]|$)/i.test(name))value+=3;
+      if(/male|man|david|mark|george|daniel|james|alex|guy/i.test(name))value-=2;
+      if(v.localService)value+=1;
+      return value;
+    };
+    const requested=voices.find(v=>v.name===voiceName);
+    const best=voices.slice().sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name))[0];
+    const voice=requested&&score(requested)>0?requested:best;
     if(!voice){fail();return}
     try{
       const utterance=new SpeechSynthesisUtterance(text);speech.current=utterance;
