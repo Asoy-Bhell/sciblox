@@ -37,3 +37,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .playing-game .prep-discovery-detail{font-size:12px;line-height:1.35;background:#e6f5fd;border-radius:8px;padding:7px 9px;margin:6px 0}
 
 .playing-game .world-activity-overlay .station-preparation{padding:0!important}.playing-game .station-preparation .primary{margin:0!important}.playing-game .prep-discovery{padding:4px!important}.playing-game .prep-discovery>button{min-height:64px!important;padding:4px!important;line-height:1.1!important}.playing-game .prep-discovery>button span,.playing-game .prep-discovery>button small{line-height:1!important}.playing-game .prep-discovery-detail{padding:5px 7px!important}.playing-game .world-activity-overlay .close{position:absolute!important}
+
+/* The guide card must fit above the bottom safe area on landscape phones. */
+.playing-game .world-dialog-shade.guide-shade{align-items:flex-end!important;justify-content:flex-start!important;overflow:hidden!important}
+.playing-game .guide-npc.bhell-dialog{width:min(350px,43vw)!important;max-height:min(280px,calc(100dvh - var(--hud-height,46px) - var(--batch-b-safe-bottom,0px) - 24px))!important;overflow:hidden!important}
+.playing-game .guide-npc .guide-npc-body{min-height:0;flex:1 1 auto;overflow:hidden}
+.playing-game .guide-npc .guide-npc-bubble{min-height:0;overflow:hidden}
+.playing-game .guide-npc .guide-captions{max-height:none!important;overflow:auto!important}
+.playing-game .guide-npc .guide-actions{flex:0 0 auto;margin-top:4px!important}

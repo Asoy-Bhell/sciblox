@@ -1,8 +1,10 @@
 /* Scoped to the reusable guide; existing menus and StoryDialog stay unchanged. */
 .guide-npc.bhell-dialog{width:min(450px,100%);max-height:100%;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:6px;color:#173f70}
 .guide-npc-body{display:flex;align-items:center;gap:9px;min-height:0}
-.guide-npc .guide-npc-sprite{width:92px;height:132px;flex:0 0 92px;object-fit:contain;align-self:center;filter:drop-shadow(0 3px 2px #245a8425)}
-.guide-npc .guide-npc-video{background:transparent;pointer-events:none;}
+.guide-npc .guide-npc-figure{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:transparent}
+.guide-npc .guide-npc-sprite{width:92px;height:132px;flex:0 0 92px;object-fit:contain;align-self:center;background:transparent;transform-origin:50% 88%;filter:drop-shadow(0 3px 2px #245a8425)}
+.guide-npc .guide-expr-sparkle{position:absolute;top:2px;right:-2px;font-size:15px;line-height:1;pointer-events:none;opacity:0}
+.guide-npc.guide-motion .guide-expr-sparkle{animation:guide-sparkle 1.8s ease-in-out infinite}
 .guide-npc .guide-npc-bubble{flex:1;min-width:0;padding:8px!important;border:1px solid #a9d8f1!important;border-radius:14px!important;background:#f9fdff!important}
 .guide-npc .guide-captions{max-height:140px;overflow:auto;overflow-wrap:anywhere}
 .guide-npc .guide-captions p{max-height:none!important;overflow:visible!important;min-height:0!important;margin:6px 0!important;font-size:13px!important;line-height:1.45!important}
@@ -13,11 +15,69 @@
 .guide-npc .guide-actions .guide-hint-button{margin-right:auto!important;text-align:left}
 .guide-npc .voice-status{display:block;line-height:1.35;color:#486682}
 .guide-npc button:focus-visible{outline:3px solid #e8b64a;outline-offset:2px}
-.guide-npc.guide-motion .guide-npc-sprite{animation:guide-arrive .25s ease-out}
-.guide-npc.guide-still,.guide-npc.guide-still *{animation:none!important;transition:none!important}
+.guide-npc.guide-motion .guide-npc-sprite,.bhell-portrait.guide-motion>img{animation:guide-arrive .25s ease-out,bhell-explain 2.4s ease-in-out .25s infinite}
+.guide-npc.guide-motion .guide-expr-wave,.bhell-portrait.guide-motion.bhell-expr-wave>img{animation:guide-arrive .25s ease-out,bhell-wave-pose 1.7s ease-in-out .25s infinite}
+.guide-npc.guide-motion .guide-expr-explain,.bhell-portrait.guide-motion.bhell-expr-explain>img{animation:guide-arrive .25s ease-out,bhell-explain 2.2s ease-in-out .25s infinite}
+.guide-npc.guide-motion .guide-expr-think,.bhell-portrait.guide-motion.bhell-expr-think>img{animation:guide-arrive .25s ease-out,bhell-think 2.8s ease-in-out .25s infinite}
+.guide-npc.guide-motion .guide-expr-celebrate,.bhell-portrait.guide-motion.bhell-expr-celebrate>img{animation:guide-arrive .25s ease-out,bhell-celebrate 1.35s ease-in-out .25s infinite}
+.guide-npc.guide-motion .guide-expr-encourage,.bhell-portrait.guide-motion.bhell-expr-encourage>img{animation:guide-arrive .25s ease-out,bhell-encourage 2s ease-in-out .25s infinite}
+.guide-npc.guide-motion .guide-speaking .guide-npc-sprite{animation-duration:.25s,1.15s}
+.guide-npc.guide-still,.guide-npc.guide-still *,.bhell-portrait.guide-still,.bhell-portrait.guide-still *{animation:none!important;transition:none!important}
 .station-journey-world .guide-shade{z-index:25}
 .station-journey-world.activity-is-open .guide-npc{width:min(360px,34vw)}
-@keyframes guide-arrive{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes guide-arrive{from{opacity:0;transform:translateY(5px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes bhell-wave-pose{0%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-3px) rotate(-3.5deg)}55%{transform:translateY(-5px) rotate(4deg)}80%{transform:translateY(-2px) rotate(-2deg)}}
+@keyframes bhell-explain{0%,100%{transform:translateY(0) rotate(0deg) scale(1)}45%{transform:translateY(-3px) rotate(1.8deg) scale(1.02)}75%{transform:translateY(-1px) rotate(-1deg) scale(1.01)}}
+@keyframes bhell-think{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-3px) rotate(-4deg) scale(1.015)}}
+@keyframes bhell-celebrate{0%,100%{transform:translateY(0) rotate(0deg) scale(1)}25%{transform:translateY(-7px) rotate(-3.5deg) scale(1.05)}50%{transform:translateY(-2px) rotate(3deg) scale(1.02)}75%{transform:translateY(-6px) rotate(-2deg) scale(1.04)}}
+@keyframes bhell-encourage{0%,100%{transform:translateY(0) rotate(0deg) scale(1)}45%{transform:translateY(-4px) rotate(2.5deg) scale(1.03)}80%{transform:translateY(-1px) rotate(-.8deg) scale(1.01)}}
+@keyframes guide-sparkle{0%,100%{opacity:0;transform:translateY(2px) scale(.75)}50%{opacity:.95;transform:translateY(-4px) scale(1.1)}}
 @media(orientation:landscape) and (max-height:450px){.guide-npc.bhell-dialog{padding:8px;max-height:100%}.guide-npc .guide-npc-sprite{width:65px;height:102px;flex-basis:65px}.guide-npc .guide-captions{max-height:100px}.guide-npc .guide-captions p{font-size:12px!important}.guide-npc .guide-actions button{min-height:36px!important;padding:7px!important}.guide-npc .speech-controls button{min-height:30px!important}.guide-npc .guide-actions .guide-hint-button{font-size:10px!important}}
 @media(max-width:600px){.station-journey-world.activity-is-open .guide-npc{width:min(450px,100%)}.guide-npc .guide-npc-sprite{width:64px;height:100px;flex-basis:64px}.guide-npc .guide-captions{max-height:120px}}
 @media(prefers-reduced-motion:reduce){.guide-npc,.guide-npc *{animation:none!important;transition:none!important}}
+/* Keep the optional Tagalog voice note inside the dialog instead of letting
+   it collide with the action row on small screens. */
+.speech {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.speech > p {
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+
+.speech .voice-status {
+  display: block;
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin: .35rem 0 0;
+  font-size: clamp(.56rem, 1.2vw, .72rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.speech .speech-controls {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  flex: 0 0 auto;
+  margin-top: .55rem;
+}
+
+@media (max-width: 720px) {
+  .speech .voice-status {
+    max-height: 2.5em;
+    overflow: hidden;
+  }
+
+  .speech .speech-controls {
+    gap: .35rem;
+    margin-top: .35rem;
+  }
+}
