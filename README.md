@@ -2,6 +2,47 @@
 
 SciBlox is an offline Grade 8 heredity adventure with an Android app and an iOS project in development, built with React, Three.js, Tailwind CSS, Lucide, Vite, and Capacitor. It contains eight sequential stations, 23 workshops, four egg-hunt finales, three lab finales, and a pet-fusion finale.
 
+## Setup instructions (submission)
+
+### Requirements
+
+- Node.js 20 or newer and npm.
+- For Android: Android Studio with Android SDK/API 36, Build-Tools, and Platform-Tools.
+- Java 21–24 configured as `JAVA_HOME` (Android Studio's bundled Gradle JDK is also supported).
+- A Windows, macOS, or Linux machine for the web build. Android builds require the Android SDK; iOS builds require macOS and Xcode.
+
+### Install and run the web app
+
+```sh
+git clone https://github.com/Asoy-Bhell/sciblox.git
+cd sciblox
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. The web version runs offline gameplay in the browser; native Android features such as device narration, orientation, and native networking require the Android build.
+
+### Build and install the Android debug APK
+
+```sh
+npm ci
+npm run android:sync
+npm run android:debug
+```
+
+The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. Copy it to a phone or emulator and allow installation from the file manager when Android asks. The project also uses versioned local installers such as `artifacts/SciBlox-1.7.5-debug.apk`; generated APKs are intentionally excluded from GitHub, while all source code and build instructions are tracked.
+
+If Gradle cannot find Java, set `JAVA_HOME` to the installed JDK. If the Android SDK is in a custom location, set `ANDROID_HOME` or create `android/local.properties` from Android Studio. Do not commit `android/local.properties`, signing keys, or passwords.
+
+### Checks
+
+```sh
+npm run build
+npm test
+```
+
+`npm test` includes the unit/state checks and browser scenarios. Physical-phone behavior, two-phone hotspot play, WebGL performance, and installed voice-pack availability still need to be checked on the target devices.
+
 ## Play
 
 Open Play, create a local player profile, and meet Bhell. Choose an unnamed human avatar. The optional Male / Female selection filters the available avatars, and the selected appearance is used by the playable character. No email, password, account, or subscription is needed. Collectible pets are separate egg-laying, non-mammal companions.
@@ -22,7 +63,7 @@ During play the reviewer can be opened three times per attempt. Exhaustion persi
 
 Players have readable 3D nameplates above their avatars. Nearby cooperative play is designed for up to four phones on the same local Wi-Fi/hotspot without internet. Each explorer moves independently while sharing the host’s world and challenges. Pre-test and post-test answers and scores belong to each learner; guest solo saves remain local. Android networking has prior emulator coverage; the new iOS networking source still requires Xcode and device validation.
 
-Bhell is a separate animated guide NPC in the world and activity screens. Original procedural models provide walking, idle, talking, and celebration animation. The reusable GuideNPC uses five local expression sprites, bilingual station dialogue, contextual hints, and automatic narration with a mute control. Narration uses an installed offline device voice at a calm speaking rate; voice age/gender cannot be guaranteed from device metadata. Consistent recorded narration and CapCut movies can be bundled through [the media manifest](src/scene-media.js). No CapCut export or specific teen female recording was supplied or generated. Captions remain available offline.
+Bhell is a separate animated guide NPC in the world and activity screens. Original procedural models provide walking, idle, talking, and celebration animation. The reusable GuideNPC uses five local expression sprites, bilingual station dialogue, contextual hints, and automatic narration with a mute control. English narration uses an installed offline device voice at a calm speaking rate; voice age/gender cannot be guaranteed from device metadata. Tagalog currently stays captions-only so the app never substitutes an unverified male voice. Consistent recorded narration and CapCut movies can be bundled through [the media manifest](src/scene-media.js). No CapCut export or specific teen female recording was supplied or generated. Captions remain available offline.
 
 ## Run and build
 
@@ -46,7 +87,7 @@ npm test runs state, multiplayer, model, migration, and station-assessment check
 
 Physical testing on the Samsung A16 5G and Huawei P40 Pro, including a two-phone hotspot session, remains pending. Generated concept images are references; the running prototype uses simpler original models, level walkable ground, and scenic cliffs. There is no building/destruction or Minecraft-compatible networking. Progress is removed on uninstall/clear-data; no cloud recovery is provided.
 
-Choose **English** or **Tagalog** on the home screen or in Settings. This preference saves on the device and works offline. Tagalog Bhell narration is bundled in the app and works without an installed Filipino voice pack. Explicitly chosen device voices still depend on their installed language packs. See IMPLEMENTATION_NOTES.md for the 1.5 implementation and validation details.
+Choose **English** or **Tagalog** on the home screen or in Settings. This preference saves on the device and works offline. English Bhell narration uses an installed offline device voice; Tagalog Bhell captions are available offline without playing a device TTS voice. Explicitly chosen device voices still depend on their installed language packs. See IMPLEMENTATION_NOTES.md for implementation and validation details.
 
 ## Current development status
 
