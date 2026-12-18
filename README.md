@@ -4,6 +4,10 @@ SciBlox is an offline Grade 8 heredity adventure with an Android app and an iOS 
 
 ## Setup instructions (submission)
 
+## Current release
+
+**SciBlox 1.7.5** is the current debug build (`versionCode 17`). It includes the compact Bhell in-world guide card, the safe-area positioning fix, and the narrower phone layout. Tagalog guide text remains available as captions without falling back to an unverified device voice. The installable debug APK is generated locally from the tracked source; it is not committed to GitHub.
+
 ### Requirements
 
 - Node.js 20 or newer and npm.
@@ -123,7 +127,7 @@ preferences. English uses installed offline device voices; Tagalog also offers b
 
 Development changes are recorded in the repository commit history. Generated build files, local configuration, signing credentials, and local document exports are excluded through `.gitignore`.
 
-## Bhell guide update (1.6.2)
+## Historical: Bhell guide update (1.6.2)
 
 Bhell now narrates review scenes automatically with a small persistent mute icon. The 3D world uses one header speaker control, with an × when muted. Activity and egg panels are compact; egg answers remain unselected until tapped and require Submit. Bhell walks toward the next activity portal and offers task-specific bilingual directions, hints and rotating feedback. Re-entering a saved run does not replay a dismissed introduction.
 
